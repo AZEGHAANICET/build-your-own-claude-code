@@ -17,52 +17,72 @@ def main():
         raise RuntimeError("OPENROUTER_API_KEY is not set")
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
-    chat = client.chat.completions.create(
-    model="anthropic/claude-haiku-4.5",
-    messages=[{"role": "user", "content": args.p}],
-    tools=[
-        {
-            "type": "function",
-            "function": {
-                "name": "Read",
-                "description": "Read and return the contents of a file",
-                "parameters": {
-                    "type": "object",
-                    "properties": {
-                        "file_path": {
-                            "type": "string",
-                            "description": "The path to the file to read",
-                        }
+    messages=[{"role": "user", "content": args.p}]
+    while True:
+        chat = client.chat.completions.create(
+        model="anthropic/claude-haiku-4.5",
+        messages=messages,
+        tools=[
+            {
+                "type": "function",
+                "function": {
+                    "name": "Read",
+                    "description": "Read and return the contents of a file",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "file_path": {
+                                "type": "string",
+                                "description": "The path to the file to read",
+                            }
+                        },
+                        "required": ["file_path"],
                     },
-                    "required": ["file_path"],
                 },
-            },
+            }
+        ],
+    )
+
+        response = chat.choices[0].message[-1]
+        message_dict = {
+            "role": response.role,
+            "content": response.content,
         }
-    ],
-)
+
+        if hasattr(response, "tool_calls") and response.tool_calls:
+            message_dict["tool_calls"] = [
+                {
+                    "id": tc.id,
+                    "type": tc.type,
+                    "function": {
+                        "name": tc.function.name,
+                        "arguments": tc.function.arguments,
+                    },
+                }
+                for tc in response.tool_calls
+            ]
+            messages.append(message_dict)
+            if not message_dict.get("tool_calls"):
+                print(response.content)
+                break
+            for tc in response.tool_calls:
+                args_dict = json.loads(tc.function.arguments)
+                if tc.function.name =="Read":
+                    if tc.function.name == "Read":
+                        with open(args_dict["file_path"]) as f:
+                            result = f.read()
+                        messages.append(
+                            {
+                                "role": "tool",
+                                "tool_call_id": tc.id,
+                                "content": result,
+                            }
+                        )
 
 
-    if not chat.choices or len(chat.choices) == 0:
-        raise RuntimeError("no choices in response")
-
-    # You can use print statements as follows for debugging, they'll be visible when running tests.
-    print("Logs from your program will appear here!", file=sys.stderr)
 
 
-    message = chat.choices[0].message
-    if message.tool_calls:
-        tool_call = message.tool_calls[0]
-        function_name = tool_call.function.name
-        arguments = json.loads(tool_call.function.arguments)
 
-        if function_name == "Read":
-            with open(arguments["file_path"], "r") as f:
-                content = f.read()
-                print(content)
-        else:
-            print(message.content)
-    else:
-        print(message.content)
 
 if __name__ == "__main__":
     main()
