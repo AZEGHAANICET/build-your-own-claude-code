@@ -43,7 +43,7 @@ def main():
         ],
     )
 
-        response = chat.choices[0].message[-1]
+        response = chat.choices[0].message
         message_dict = {
             "role": response.role,
             "content": response.content,
