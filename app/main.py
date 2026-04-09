@@ -5,10 +5,6 @@ import os
 import sys
 import json
 from openai import OpenAI
-from dotenv import load_dotenv
-
-# Charger .env si présent
-load_dotenv()
 
 API_KEY = os.getenv(
     "OPENROUTER_API_KEY",
