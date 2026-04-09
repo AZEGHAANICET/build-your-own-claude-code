@@ -4,7 +4,7 @@ import sys
 
 from openai import OpenAI
 
-API_KEY = os.getenv("OPENAI_API_KEY")
+API_KEY = os.getenv("OPENROUTER_API_KEY", default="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")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
 
 
