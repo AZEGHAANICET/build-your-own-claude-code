@@ -51,6 +51,19 @@ def main():
     # TODO: Uncomment the following line to pass the first stage
     print(chat.choices[0].message.content)
 
+    message = chat.choices[0].message.content
+
+    if message.tool_calls:
+        tool_call = message.tool_calls[0]
+        function_name = tool_call.function.name
+        arguments = json.loads(tool_call.function.arguments)
+
+        if function_name == "Read":
+            with open(arguments["file_path"], "r") as f:
+                content = f.read()
+                print(content)
+        else:
+            print(message.content)
 
 if __name__ == "__main__":
     main()
