@@ -61,7 +61,8 @@ def main():
                 print(content)
         else:
             print(message.content)
-    print(message.content)
+    else:
+        print(message.content)
 
 if __name__ == "__main__":
     main()
