@@ -50,8 +50,6 @@ def main():
 
 
     message = chat.choices[0].message
-
-    print(message.strip() if message else "")
     if message.tool_calls:
         tool_call = message.tool_calls[0]
         function_name = tool_call.function.name
