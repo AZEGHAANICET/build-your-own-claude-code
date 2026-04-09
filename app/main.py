@@ -129,7 +129,7 @@ def main():
                     })
                 if tc.function.name == "Bash":
                     command = args_dict["command"]
-                    result = subprocess.run(command)
+                    result = subprocess.run(command, shell=True, capture_output=True)
                     if not result.stderr:
                         print(result.stdout)
                     print(result.stderr)
