@@ -49,7 +49,7 @@ def main():
     print("Logs from your program will appear here!", file=sys.stderr)
 
 
-    message = chat.choices[0].message.content
+    message = chat.choices[0].message
 
     print(message.strip() if message else "")
     if message.tool_calls:
