@@ -80,6 +80,7 @@ def main():
                         )
 
         else:
+            print(response.content)
             break
 
 
