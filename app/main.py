@@ -2,7 +2,10 @@ import argparse
 import os
 import sys
 import json
+from sys import stdout
+
 from openai import OpenAI
+import subprocess
 
 API_KEY = os.getenv("OPENROUTER_API_KEY", default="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")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
@@ -60,8 +63,25 @@ def main():
                         }
                     }
                 }
+            },
+            {
+                "type": "function",
+                "function":{
+                    "name": "Bash",
+                    "description":"Execute a shell command",
+                    "parameters":{
+                        "type":"object",
+                        "required":["command"],
+                        "properties":{
+                            "command":{
+                                "type":"string",
+                                "description":"The command to execute"
+                            }
+                        }
+                    }
+                }
             }
-        ],
+        ]
     )
 
         response = chat.choices[0].message
@@ -107,6 +127,18 @@ def main():
                         "tool_call_id": tc.id,
                         "content": args_dict["content"]
                     })
+                if tc.function.name == "Bash":
+                    command = args_dict["command"]
+                    result = subprocess.run(command)
+                    if not result.stderr:
+                        print(result.stdout)
+                    print(result.stderr)
+                    messages.append({
+                        "role":"tool",
+                        "tool_call_id":tc.id,
+                        "content": result.stdout if not result.stderr else result.stderr
+                    })
+
         else:
             print(response.content)
             break
